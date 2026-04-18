@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decide CRIDA — Planejamento Adaptativo de Segurança Hídrica | UNESCO-IHP</title>
+<meta name="description" content="Aplicativo didático e participativo dos 5 passos da metodologia CRIDA para comitês de bacia hidrográfica. Baseado na abordagem UNESCO-IHP/ICIWaRM.">
+<style>
+  /* =========================================================
+     DECIDE CRIDA — aplicativo dos 5 passos da metodologia
+     Paleta verde-clima como cor dominante
+     ========================================================= */
+
+  :root {
+    --verde: #1B6B61;
+    --verde-medio: #2A9D8F;
+    --verde-claro: #D4EDE8;
+    --verde-muito-claro: #E8F4F1;
+    --agua: #0077B6;
+    --agua-claro: #CAF0F8;
+    --agua-muito-claro: #E8F6FB;
+    --amarelo: #E9C46A;
+    --amarelo-claro: #FCE4CB;
+    --laranja: #F4A261;
+    --laranja-claro: #FDECD9;
+    --vermelho: #E76F51;
+    --vermelho-claro: #FBE0D5;
+    --cinza-texto: #1A1A1A;
+    --cinza-secundario: #5A5A5A;
+    --cinza-borda: #E5E5E5;
+    --cinza-fundo: #FAFAFA;
+    --branco: #FFFFFF;
+    --sombra: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+    --sombra-alta: 0 4px 16px rgba(0,0,0,0.08), 0 8px 32px rgba(0,0,0,0.06);
+    --radius: 12px;
+    --radius-s: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--cinza-texto);
+    background: var(--branco);
+    min-height: 100vh;
+  }
+  @media (min-width: 1024px) { body { font-size: 18px; } }
+
+  /* ===== Cabeçalho ===== */
+  header {
+    background: linear-gradient(135deg, #134E43 0%, var(--verde) 45%, var(--verde-medio) 100%);
+    color: var(--branco);
+    padding: 32px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(255,255,255,0.09) 0%, transparent 40%),
+      radial-gradient(circle at 85% 75%, rgba(255,255,255,0.07) 0%, transparent 45%);
+    pointer-events: none;
+  }
+  header .inner { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; }
+  header .selo {
+    display: inline-block;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  header h1 {
+    font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+    line-height: 1.15;
+  }
+  header h1 .destaque {
+    background: linear-gradient(135deg, #FFE8A8, var(--amarelo-claro));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header .subtitulo {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    opacity: 0.95;
+    max-width: 760px;
+    margin: 0 auto 20px;
+    font-weight: 400;
+  }
+  header .parceiros { font-size: 0.85rem; opacity: 0.85; margin-top: 8px; font-weight: 500; }
+
+  /* ===== Navegação principal (5 passos + intro + relatório) ===== */
+  nav.principal {
+    background: var(--branco);
+    border-bottom: 1px solid var(--cinza-borda);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--sombra);
+  }
+  nav.principal .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    gap: 4px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  nav.principal button {
+    background: transparent;
+    border: none;
+    padding: 16px 16px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--cinza-secundario);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  nav.principal button:hover { color: var(--verde); background: var(--verde-claro); }
+  nav.principal button.ativo {
+    color: var(--verde);
+    border-bottom-color: var(--verde-medio);
+    background: var(--verde-claro);
+  }
+  nav.principal button .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: var(--cinza-borda);
+    color: var(--cinza-secundario);
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  nav.principal button.ativo .num {
+    background: var(--verde-medio);
+    color: var(--branco);
+  }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  section.etapa { display: none; animation: fadeIn 0.3s ease; }
+  section.etapa.ativa { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h2.titulo-etapa {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    color: var(--verde);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  h2.titulo-etapa .passo-tag {
+    display: inline-block;
+    font-size: 0.7em;
+    background: var(--verde-claro);
+    color: var(--verde);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-right: 10px;
+    vertical-align: middle;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .subtitulo-etapa {
+    font-size: 1.05rem;
+    color: var(--cinza-secundario);
+    margin-bottom: 28px;
+    max-width: 820px;
+  }
+
+  /* ===== Caixas didáticas ===== */
+  .didatica {
+    background: linear-gradient(135deg, var(--verde-claro) 0%, var(--verde-muito-claro) 100%);
+    border-left: 5px solid var(--verde-medio);
+    padding: 20px 22px;
+    border-radius: var(--radius);
+    margin-bottom: 28px;
+    box-shadow: var(--sombra);
+  }
+  .didatica.agua {
+    background: linear-gradient(135deg, var(--agua-claro) 0%, var(--agua-muito-claro) 100%);
+    border-left-color: var(--agua);
+  }
+  .didatica.amarelo {
+    background: linear-gradient(135deg, var(--amarelo-claro) 0%, #FDEDD9 100%);
+    border-left-color: var(--laranja);
+  }
+  .didatica h3 {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+    color: var(--verde);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .didatica.agua h3 { color: #023E8A; }
+  .didatica.amarelo h3 { color: #A05C1A; }
+  .didatica p { line-height: 1.65; color: #333; margin-bottom: 8px; }
+  .didatica p:last-child { margin-bottom: 0; }
+  .didatica ul, .didatica ol { margin: 10px 0 0 22px; line-height: 1.7; }
+  .didatica li { margin-bottom: 4px; }
+
+  .icone {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    background: var(--branco);
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: var(--sombra);
+  }
+
+  .cartao {
+    background: var(--branco);
+    border: 1px solid var(--cinza-borda);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--sombra);
+  }
+
+  /* ===== Inputs ===== */
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--cinza-borda);
+    border-radius: var(--radius-s);
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--cinza-texto);
+    background: var(--branco);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--verde-medio);
+    box-shadow: 0 0 0 3px var(--verde-claro);
+  }
+  textarea { resize: vertical; min-height: 70px; font-family: inherit; }
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--cinza-texto);
+    font-size: 0.95rem;
+  }
+  .campo { margin-bottom: 16px; }
+  .dica-inline { font-size: 0.85rem; color: var(--cinza-secundario); margin-top: 4px; font-style: italic; }
+
+  /* ===== Botões ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border: none;
+    border-radius: var(--radius-s);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    text-decoration: none;
+  }
+  .btn-primario {
+    background: linear-gradient(135deg, var(--verde-medio), var(--verde));
+    color: var(--branco);
+    box-shadow: 0 2px 6px rgba(27, 107, 97, 0.25);
+  }
+  .btn-primario:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(27, 107, 97, 0.35); }
+  .btn-secundario {
+    background: var(--branco);
+    color: var(--verde);
+    border: 2px solid var(--verde-medio);
+  }
+  .btn-secundario:hover { background: var(--verde-claro); }
+  .btn-agua {
+    background: linear-gradient(135deg, var(--agua), #023E8A);
+    color: var(--branco);
+  }
+  .btn-agua:hover { transform: translateY(-1px); }
+  .btn-vermelho {
+    background: var(--branco);
+    color: var(--vermelho);
+    border: 2px solid var(--vermelho);
+  }
+  .btn-vermelho:hover { background: var(--vermelho-claro); }
+  .btn-pequeno { padding: 6px 12px; font-size: 0.85rem; }
+
+  .acoes {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--cinza-borda);
+  }
+
+  /* ===== LoS Builder ===== */
+  .los-resumo {
+    background: linear-gradient(135deg, var(--verde), var(--verde-medio));
+    color: var(--branco);
+    padding: 22px;
+    border-radius: var(--radius);
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin-top: 20px;
+    box-shadow: var(--sombra-alta);
+  }
+  .los-resumo .rotulo {
+    font-size: 0.75rem;
+    opacity: 0.85;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .los-resumo .frase {
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+  .los-resumo .frase em {
+    background: rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  /* ===== Matriz de stress-test ===== */
+  .matriz-stress {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    min-width: 600px;
+  }
+  .matriz-stress thead th {
+    background: linear-gradient(135deg, var(--verde), var(--verde-medio));
+    color: var(--branco);
+    padding: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-right: 1px solid rgba(255,255,255,0.15);
+  }
+  .matriz-stress thead th:first-child { text-align: left; }
+  .matriz-stress tbody td {
+    padding: 12px;
+    border-bottom: 1px solid var(--cinza-borda);
+    vertical-align: middle;
+  }
+  .matriz-stress tbody td:first-child { font-weight: 600; }
+  .tabela-container {
+    background: var(--branco);
+    border: 1px solid var(--cinza-borda);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    margin-bottom: 20px;
+    box-shadow: var(--sombra);
+  }
+
+  .status-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 2px solid var(--cinza-borda);
+    background: var(--branco);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .status-btn.cumpre {
+    background: var(--verde-claro);
+    border-color: var(--verde-medio);
+    color: var(--verde);
+  }
+  .status-btn.falha {
+    background: var(--vermelho-claro);
+    border-color: var(--vermelho);
+    color: #8F2F15;
+  }
+  .status-btn.marginal {
+    background: var(--amarelo-claro);
+    border-color: var(--laranja);
+    color: #8F4A12;
+  }
+
+  /* ===== Cenário cards ===== */
+  .cenario-card {
+    background: var(--branco);
+    border: 2px solid var(--cinza-borda);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .cenario-card .header-cenario {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .cenario-card h4 { color: var(--verde); font-size: 1.05rem; }
+  .cenario-inputs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 600px) {
+    .cenario-inputs { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .cenario-inputs .campo { margin-bottom: 0; }
+
+  /* ===== Opções ===== */
+  .opcao-card {
+    background: var(--branco);
+    border: 2px solid var(--cinza-borda);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .opcao-card h4 {
+    color: var(--verde);
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .opcao-card .indicador-robustez {
+    background: var(--verde-claro);
+    color: var(--verde);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .opcao-card .indicador-robustez.baixa {
+    background: var(--vermelho-claro);
+    color: #8F2F15;
+  }
+  .opcao-card .indicador-robustez.media {
+    background: var(--amarelo-claro);
+    color: #8F4A12;
+  }
+
+  .opcao-testes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  @media (min-width: 700px) {
+    .opcao-testes { grid-template-columns: repeat(2, 1fr); }
+  }
+  .opcao-teste-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--cinza-fundo);
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+
+  /* ===== Caminho adaptativo (escada visual) ===== */
+  .caminho-adaptativo {
+    background: linear-gradient(180deg, var(--verde-muito-claro) 0%, var(--branco) 100%);
+    padding: 24px;
+    border-radius: var(--radius);
+    border: 1px solid var(--verde-claro);
+  }
+  .fase-card {
+    background: var(--branco);
+    border: 2px solid var(--cinza-borda);
+    border-left: 6px solid var(--verde-medio);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .fase-card::after {
+    content: "▼";
+    position: absolute;
+    bottom: -22px;
+    left: 30px;
+    color: var(--verde-medio);
+    font-size: 1.4rem;
+    z-index: 2;
+  }
+  .fase-card:last-child::after { display: none; }
+  .fase-card .fase-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .fase-card .fase-tempo {
+    background: var(--verde-medio);
+    color: var(--branco);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .fase-card h4 { color: var(--verde); font-size: 1.1rem; }
+  .gatilho-box {
+    background: var(--laranja-claro);
+    border-left: 4px solid var(--laranja);
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-size: 0.92rem;
+  }
+  .gatilho-box strong { color: #8F4A12; }
+
+  /* ===== Indicadores de monitoramento ===== */
+  .indicador-card {
+    background: var(--branco);
+    border: 2px solid var(--cinza-borda);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .indicador-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 600px) {
+    .indicador-grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  }
+
+  /* ===== Exemplos ===== */
+  .exemplo-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  @media (min-width: 700px) {
+    .exemplo-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .exemplo-card {
+    background: var(--branco);
+    border: 2px solid var(--cinza-borda);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .exemplo-card:hover {
+    border-color: var(--verde-medio);
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-alta);
+  }
+  .exemplo-card h4 { color: var(--verde); margin-bottom: 8px; }
+  .exemplo-card p {
+    font-size: 0.9rem;
+    color: var(--cinza-secundario);
+    margin-bottom: 12px;
+  }
+
+  /* ===== Modos ===== */
+  .modo-selector {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 20px 0 28px;
+  }
+  @media (min-width: 800px) {
+    .modo-selector { grid-template-columns: repeat(3, 1fr); }
+  }
+  .modo-card {
+    background: var(--branco);
+    border: 2px solid var(--cinza-borda);
+    border-radius: var(--radius);
+    padding: 22px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .modo-card:hover { border-color: var(--verde-medio); transform: translateY(-2px); }
+  .modo-card.selecionado {
+    border-color: var(--verde-medio);
+    background: linear-gradient(135deg, var(--branco), var(--verde-claro));
+  }
+  .modo-card .icone-modo { font-size: 2.2rem; margin-bottom: 10px; }
+  .modo-card h4 { font-size: 1.15rem; color: var(--verde); margin-bottom: 6px; }
+  .modo-card p { font-size: 0.9rem; color: var(--cinza-secundario); line-height: 1.5; }
+
+  /* ===== Resumo final (passo 5) ===== */
+  .painel-robustez {
+    background: var(--branco);
+    border: 2px solid var(--verde-claro);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--sombra);
+  }
+  .painel-robustez h3 { color: var(--verde); margin-bottom: 14px; }
+  .barra-robustez {
+    height: 28px;
+    background: var(--cinza-borda);
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 10px 0 14px;
+  }
+  .barra-robustez-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--verde-medio), var(--verde));
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 12px;
+    color: var(--branco);
+    font-weight: 700;
+    font-size: 0.85rem;
+    transition: width 0.6s ease;
+  }
+  .barra-robustez-fill.baixa { background: linear-gradient(90deg, var(--vermelho), #C44A2E); }
+  .barra-robustez-fill.media { background: linear-gradient(90deg, var(--laranja), #D88745); }
+
+  /* ===== Rodapé ===== */
+  footer {
+    background: var(--cinza-fundo);
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--cinza-secundario);
+    font-size: 0.9rem;
+    border-top: 1px solid var(--cinza-borda);
+    line-height: 1.7;
+  }
+  footer strong { color: var(--verde); }
+  footer a { color: var(--verde-medio); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ===== Print ===== */
+  @media print {
+    nav.principal, header .selo, .acoes, .btn, footer .noprint,
+    .modo-selector, .exemplo-grid { display: none !important; }
+    section.etapa { display: block !important; page-break-after: always; }
+    body { font-size: 12pt; }
+    header { background: none; color: var(--cinza-texto); padding: 20px 0; }
+    header h1 { color: var(--verde); }
+    header h1 .destaque { -webkit-text-fill-color: var(--laranja); }
+    main { padding: 0; max-width: 100%; }
+    .cartao, .tabela-container { box-shadow: none; border: 1px solid #999; }
+  }
+
+  .flex-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; }
+  .text-center { text-align: center; }
+  .hidden { display: none !important; }
+</style>
+</head>
+
+<body>
+
+<!-- ============== CABEÇALHO ============== -->
+<header>
+  <div class="inner">
+    <div class="selo">Clima · Bacia · Adaptação</div>
+    <h1>Decide <span class="destaque">CRIDA</span></h1>
+    <p class="subtitulo">
+      Aplicativo dos <strong>5 passos da metodologia CRIDA</strong> para apoiar comitês de bacia no planejamento adaptativo de segurança hídrica frente a incertezas climáticas.
+    </p>
+    <div class="parceiros">Instrumento educativo e participativo · Ernandes Sobreira · UNEMAT · 2026</div>
+  </div>
+</header>
+
+<!-- ============== NAVEGAÇÃO ============== -->
+<nav class="principal">
+  <div class="nav-inner" id="nav-principal">
+    <button data-etapa="0" class="ativo"><span class="num">i</span> Começar aqui</button>
+    <button data-etapa="1"><span class="num">1</span> Problema e LoS</button>
+    <button data-etapa="2"><span class="num">2</span> Explorar Cenários</button>
+    <button data-etapa="3"><span class="num">3</span> Co-desenhar Opções</button>
+    <button data-etapa="4"><span class="num">4</span> Caminho Adaptativo</button>
+    <button data-etapa="5"><span class="num">5</span> Monitorar e Revisar</button>
+    <button data-etapa="6"><span class="num">R</span> Relatório</button>
+  </div>
+</nav>
+
+<!-- ============== CONTEÚDO ============== -->
+<main>
+
+<!-- ===== ETAPA 0: INTRODUÇÃO ===== -->
+<section id="etapa-0" class="etapa ativa">
+  <h2 class="titulo-etapa">Bem-vindo ao Decide CRIDA</h2>
+  <p class="subtitulo-etapa">
+    Esta plataforma foi pensada como um <strong>instrumento educativo e participativo</strong> para apoiar comitês de bacia na aplicação prática dos cinco passos da metodologia CRIDA (Climate Risk Informed Decision Analysis), desenvolvida pela UNESCO-IHP em parceria com o ICIWaRM.
+  </p>
+
+  <div class="didatica">
+    <h3><span class="icone">🌍</span> O que é CRIDA em linguagem simples</h3>
+    <p>
+      A mudança climática trouxe um problema novo para o planejamento hídrico: <strong>não sabemos com precisão o clima futuro</strong>.
+      Os modelos climáticos divergem entre si, as séries históricas não representam mais o que está por vir, e decisões de longo prazo (barragens, sistemas de abastecimento) precisam ser tomadas hoje.
+    </p>
+    <p>
+      <strong>O CRIDA oferece uma saída</strong>: em vez de tentar prever o clima futuro, a bacia testa sua resiliência contra múltiplos cenários possíveis e constrói um caminho de adaptação flexível, com gatilhos de decisão ao longo do tempo.
+      Gasta-se apenas o necessário, na hora certa, e se mantém a flexibilidade para ajustar o curso conforme a realidade se revela.
+    </p>
+  </div>
+
+  <div class="didatica agua">
+    <h3><span class="icone">🧭</span> Os 5 passos em uma frase cada</h3>
+    <ul>
+      <li><strong>Passo 1 · Problema e LoS:</strong> defina a meta clara de serviço (ex.: 95% de confiabilidade no abastecimento).</li>
+      <li><strong>Passo 2 · Explorar Cenários:</strong> teste o sistema atual em combinações de mudança de chuva e temperatura.</li>
+      <li><strong>Passo 3 · Co-desenhar Opções:</strong> liste alternativas de adaptação e teste cada uma nos mesmos cenários.</li>
+      <li><strong>Passo 4 · Caminho Adaptativo:</strong> encadeie as medidas no tempo, ligadas por gatilhos de decisão.</li>
+      <li><strong>Passo 5 · Implementar, Monitorar, Revisar:</strong> execute em ciclos, acompanhe indicadores, revise o caminho.</li>
+    </ul>
+  </div>
+
+  <div class="didatica amarelo">
+    <h3><span class="icone">👥</span> Como usar em um processo de comitê</h3>
+    <p>
+      O CRIDA é essencialmente um <strong>processo iterativo de conversa estruturada</strong> entre gestores, técnicos e sociedade.
+      A plataforma serve como uma memória coletiva e um guia didático para conduzir essa conversa ao longo de várias reuniões.
+    </p>
+    <p>
+      Cada passo pode levar uma ou mais reuniões. O projeto pode ser salvo e retomado a qualquer momento via arquivo JSON. O relatório final serve como anexo formal à ata do comitê.
+    </p>
+  </div>
+
+  <h3 style="margin-top: 36px; margin-bottom: 12px; color: var(--verde);">Escolha um modo de trabalho</h3>
+  <div class="modo-selector">
+    <div class="modo-card selecionado" data-modo="guiado">
+      <div class="icone-modo">📖</div>
+      <h4>Modo Guiado</h4>
+      <p>Para primeiro uso. Cada passo vem com explicações didáticas detalhadas sobre a lógica CRIDA.</p>
+    </div>
+    <div class="modo-card" data-modo="oficina">
+      <div class="icone-modo">👥</div>
+      <h4>Modo Oficina</h4>
+      <p>Para reuniões participativas. Layout pensado para telas maiores e facilitação em grupo.</p>
+    </div>
+    <div class="modo-card" data-modo="especialista">
+      <div class="icone-modo">🔬</div>
+      <h4>Modo Especialista</h4>
+      <p>Interface enxuta, sem textos explicativos. Para quem já domina a metodologia CRIDA.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top: 36px; margin-bottom: 12px; color: var(--verde);">Começar com um exemplo ou do zero</h3>
+  <div class="exemplo-grid">
+    <div class="exemplo-card" onclick="carregarExemplo('abastecimento')">
+      <h4>💧 Abastecimento urbano</h4>
+      <p>Exemplo clássico do CRIDA. Meta de 95% de confiabilidade no abastecimento urbano em 20 anos, em bacia sujeita a secas.</p>
+      <button class="btn btn-secundario btn-pequeno">Carregar exemplo</button>
+    </div>
+    <div class="exemplo-card" onclick="carregarExemplo('irrigacao')">
+      <h4>🌾 Garantia de irrigação</h4>
+      <p>Bacia agrícola precisa garantir água para lavouras em cenários de aumento de temperatura e variabilidade.</p>
+      <button class="btn btn-secundario btn-pequeno">Carregar exemplo</button>
+    </div>
+    <div class="exemplo-card" onclick="carregarExemplo('ecossistema')">
+      <h4>🐟 Vazão ecológica</h4>
+      <p>Comitê quer assegurar vazão ecológica mínima em rio de bacia com estiagens prolongadas.</p>
+      <button class="btn btn-secundario btn-pequeno">Carregar exemplo</button>
+    </div>
+  </div>
+
+  <div class="acoes">
+    <button class="btn btn-primario" onclick="irEtapa(1)">Avançar para o Passo 1 →</button>
+    <button class="btn btn-secundario" onclick="iniciarDoZero()">Começar do zero</button>
+    <button class="btn btn-secundario" onclick="carregarSalvo()">Retomar trabalho salvo</button>
+  </div>
+</section>
+
+<!-- ===== ETAPA 1: PROBLEMA E LoS ===== -->
+<section id="etapa-1" class="etapa">
+  <h2 class="titulo-etapa"><span class="passo-tag">Passo 1</span>Clarificar Problema e LoS</h2>
+  <p class="subtitulo-etapa">
+    O ponto de partida do CRIDA é definir, com os atores da bacia, o <strong>Nível de Serviço (LoS, Level of Service)</strong> que se deseja garantir. A meta precisa ser clara, mensurável e com horizonte temporal definido.
+  </p>
+
+  <div class="didatica exp-guiado">
+    <h3><span class="icone">🎯</span> O que é um bom Nível de Serviço</h3>
+    <p>
+      Um LoS bem formulado tem <strong>quatro componentes</strong>: o uso que se quer proteger, o indicador mensurável, o limiar quantitativo e o horizonte temporal.
+    </p>
+    <p>
+      <strong>Exemplo clássico</strong>: "Garantir confiabilidade de 95% no abastecimento urbano, mesmo em anos secos, para os próximos 20 anos."
+    </p>
+    <ul>
+      <li><strong>Uso</strong>: abastecimento urbano</li>
+      <li><strong>Indicador</strong>: confiabilidade (percentual de dias atendidos)</li>
+      <li><strong>Limiar</strong>: 95%</li>
+      <li><strong>Horizonte</strong>: 20 anos</li>
+    </ul>
+    <p>Com essas quatro peças, você tem uma <strong>régua objetiva</strong> para avaliar qualquer alternativa de adaptação.</p>
+  </div>
+
+  <div class="cartao">
+    <h3 style="color: var(--verde); margin-bottom: 16px;">Construtor de LoS</h3>
+
+    <div class="campo">
+      <label for="los-uso">1. Uso da água a proteger</label>
+      <input type="text" id="los-uso" placeholder="Ex: abastecimento urbano, irrigação agrícola, vazão ecológica" oninput="atualizarLoS()">
+      <p class="dica-inline">Identifique claramente o setor ou função hídrica em questão.</p>
+    </div>
+
+    <div class="campo">
+      <label for="los-indicador">2. Indicador mensurável</label>
+      <input type="text" id="los-indicador" placeholder="Ex: confiabilidade de atendimento, vazão mínima, frequência de falhas" oninput="atualizarLoS()">
+      <p class="dica-inline">O indicador deve poder ser medido por séries de dados hidrológicos ou operacionais.</p>
+    </div>
+
+    <div class="campo">
+      <label for="los-limiar">3. Limiar quantitativo</label>
+      <input type="text" id="los-limiar" placeholder="Ex: 95%, 20 m³/s, no máximo 1 falha a cada 20 anos" oninput="atualizarLoS()">
+      <p class="dica-inline">Este é o valor-chave que separa cumprimento de falha.</p>
+    </div>
+
+    <div class="campo">
+      <label for="los-horizonte">4. Horizonte temporal</label>
+      <input type="text" id="los-horizonte" placeholder="Ex: próximos 20 anos, até 2050, ciclo de 30 anos" oninput="atualizarLoS()">
+      <p class="dica-inline">Define o prazo da meta e orienta os cenários climáticos a testar.</p>
+    </div>
+
+    <div class="campo">
+      <label for="los-contexto">5. Contexto adicional (opcional)</label>
+      <textarea id="los-contexto" rows="2" placeholder="Ex: mesmo em anos secos; considerando crescimento populacional; para região urbana e rural" oninput="atualizarLoS()"></textarea>
+      <p class="dica-inline">Qualificações que ajudam a delimitar a meta.</p>
+    </div>
+
+    <div class="los-resumo" id="los-resumo-box">
+      <div class="rotulo">Seu Nível de Serviço ficou assim</div>
+      <div class="frase" id="los-frase">Preencha os campos acima para ver o LoS montado.</div>
+    </div>
+  </div>
+
+  <div class="acoes">
+    <button class="btn btn-secundario" onclick="irEtapa(0)">← Voltar</button>
+    <button class="btn btn-primario" onclick="irEtapa(2)">Avançar para o Passo 2 →</button>
+  </div>
+</section>
+
+<!-- ===== ETAPA 2: EXPLORAR CENÁRIOS ===== -->
+<section id="etapa-2" class="etapa">
+  <h2 class="titulo-etapa"><span class="passo-tag">Passo 2</span>Explorar Cenários</h2>
+  <p class="subtitulo-etapa">
+    Submeta o sistema atual a diferentes combinações de mudança de <strong>precipitação</strong> e <strong>temperatura</strong>. O objetivo é mapear o <em>espaço de falha</em> do sistema atual: em quais combinações o LoS deixa de ser cumprido?
+  </p>
+
+  <div class="didatica exp-guiado">
+    <h3><span class="icone">🌡️</span> A lógica do stress-test climático</h3>
+    <p>
+      Em vez de tentar adivinhar qual modelo climático é o correto, o CRIDA testa o sistema atual contra <strong>muitos cenários possíveis</strong>, independentes de modelos climáticos específicos.
+    </p>
+    <p>
+      Os dois eixos clássicos são <strong>variação na precipitação</strong> (ex.: −30% a +10%) e <strong>variação na temperatura</strong> (ex.: 0 a +3 °C). Cada célula da matriz representa um futuro plausível.
+    </p>
+    <p>
+      Para cada cenário, o comitê marca uma das três situações: o LoS é <strong>cumprido</strong> (verde), é <strong>marginal</strong> (amarelo) ou <strong>falha</strong> (vermelho). Isso pode ser feito com modelagem hidrológica ou com julgamento técnico-qualitativo quando não há modelo disponível.
+    </p>
+  </div>
+
+  <div class="cartao">
+    <h3 style="color: var(--verde); margin-bottom: 16px;">Matriz de stress-test climático</h3>
+    <p style="color: var(--cinza-secundario); margin-bottom: 14px;">Clique em cada célula para alternar entre Cumpre, Marginal e Falha.</p>
+
+    <div class="tabela-container">
+      <table class="matriz-stress" id="matriz-stress"></table>
+    </div>
+
+    <div id="resumo-stress" style="margin-top: 16px;"></div>
+  </div>
+
+  <div class="didatica agua mt-16 exp-guiado">
+    <h3><span class="icone">📌</span> Como interpretar a matriz</h3>
+    <ul>
+      <li>Se quase todos os cenários cumprem: o sistema atual tem boa robustez climática.</li>
+      <li>Se muitos falham, sobretudo nos cenários de menos chuva: há necessidade clara de adaptação.</li>
+      <li>A <strong>fronteira</strong> entre cumpre e falha é o ponto mais interessante: indica o "limite de tolerância" do sistema.</li>
+    </ul>
+  </div>
+
+  <div class="acoes">
+    <button class="btn btn-secundario" onclick="irEtapa(1)">← Voltar</button>
+    <button class="btn btn-primario" onclick="irEtapa(3)">Avançar para o Passo 3 →</button>
+  </div>
+</section>
+
+<!-- ===== ETAPA 3: CO-DESENHAR OPÇÕES ===== -->
+<section id="etapa-3" class="etapa">
+  <h2 class="titulo-etapa"><span class="passo-tag">Passo 3</span>Co-desenhar Opções</h2>
+  <p class="subtitulo-etapa">
+    Com gestores, técnicos e comunidade, liste as alternativas de adaptação consideradas. Para cada opção, o comitê avalia em quantos dos cenários do Passo 2 ela <strong>consegue manter o LoS</strong>.
+  </p>
+
+  <div class="didatica exp-guiado">
+    <h3><span class="icone">🔧</span> Famílias típicas de opções</h3>
+    <ul>
+      <li><strong>Aumentar oferta</strong>: novas barragens, transposição, captação adicional.</li>
+      <li><strong>Reduzir demanda</strong>: eficiência, reúso, redução de perdas, gestão tarifária.</li>
+      <li><strong>Diversificar fontes</strong>: dessalinização, captação de chuva, poços.</li>
+      <li><strong>Soluções baseadas na natureza</strong>: recuperação de nascentes, pagamento por serviços ambientais, áreas úmidas.</li>
+      <li><strong>Opções combinadas</strong>: arranjos que misturam as anteriores. Muitas vezes são as mais robustas.</li>
+    </ul>
+    <p><strong>Regra prática do CRIDA</strong>: comece pelas opções mais baratas e flexíveis. Soluções grandes e irreversíveis devem ser a última camada.</p>
+  </div>
+
+  <div class="cartao">
+    <div id="lista-opcoes"></div>
+    <button class="btn btn-primario mt-16" onclick="adicionarOpcao()">+ Adicionar opção de adaptação</button>
+  </div>
+
+  <div class="acoes">
+    <button class="btn btn-secundario" onclick="irEtapa(2)">← Voltar</button>
+    <button class="btn btn-primario" onclick="irEtapa(4)">Avançar para o Passo 4 →</button>
+  </div>
+</section>
+
+<!-- ===== ETAPA 4: CAMINHO ADAPTATIVO ===== -->
+<section id="etapa-4" class="etapa">
+  <h2 class="titulo-etapa"><span class="passo-tag">Passo 4</span>Traçar Caminhos Adaptativos</h2>
+  <p class="subtitulo-etapa">
+    Encadeie as opções do Passo 3 em uma <strong>sequência no tempo</strong>, conectadas por <strong>gatilhos de decisão</strong>. Comece pelas ações de menor custo e maior reversibilidade. Amplie apenas se os sinais indicarem necessidade.
+  </p>
+
+  <div class="didatica exp-guiado">
+    <h3><span class="icone">🪜</span> A escada adaptativa</h3>
+    <p>
+      O diferencial do CRIDA em relação ao planejamento tradicional é não escolher uma única solução definitiva. Em vez disso, o comitê constrói uma <strong>escada de decisões</strong>.
+    </p>
+    <p>
+      Cada degrau tem três elementos: <strong>ação</strong> (o que se faz), <strong>horizonte</strong> (quando se faz) e <strong>gatilho</strong> (qual sinal dispara o próximo degrau).
+    </p>
+    <p>
+      Gatilhos bons são mensuráveis e acionáveis: "se a vazão mínima cair abaixo do percentil 30 por dois anos consecutivos", "se o consumo per capita subir acima de 180 L/hab/dia", "se a temperatura média anual superar +1,5 °C em relação à linha de base".
+    </p>
+  </div>
+
+  <div class="cartao">
+    <div class="caminho-adaptativo">
+      <div id="lista-fases"></div>
+      <button class="btn btn-primario mt-16" onclick="adicionarFase()">+ Adicionar fase ao caminho</button>
+    </div>
+  </div>
+
+  <div class="acoes">
+    <button class="btn btn-secundario" onclick="irEtapa(3)">← Voltar</button>
+    <button class="btn btn-primario" onclick="irEtapa(5)">Avançar para o Passo 5 →</button>
+  </div>
+</section>
+
+<!-- ===== ETAPA 5: MONITORAR E REVISAR ===== -->
+<section id="etapa-5" class="etapa">
+  <h2 class="titulo-etapa"><span class="passo-tag">Passo 5</span>Implementar, Monitorar, Revisar</h2>
+  <p class="subtitulo-etapa">
+    O plano CRIDA é um <strong>instrumento vivo</strong>, não um documento que se arquiva. Defina os indicadores que serão monitorados, as frequências de acompanhamento e os ciclos de revisão.
+  </p>
+
+  <div class="didatica exp-guiado">
+    <h3><span class="icone">📡</span> O que monitorar</h3>
+    <ul>
+      <li><strong>Indicadores climáticos</strong>: precipitação anual, temperatura média, eventos extremos.</li>
+      <li><strong>Indicadores hidrológicos</strong>: vazões, níveis de reservatórios, recargas de aquíferos.</li>
+      <li><strong>Indicadores de demanda</strong>: consumo per capita, eficiência operacional, perdas.</li>
+      <li><strong>Indicadores de qualidade</strong>: parâmetros físico-químicos e biológicos relevantes.</li>
+    </ul>
+    <p>
+      <strong>Ciclo de revisão</strong>: geralmente a cada 3 a 5 anos, ou antes se algum gatilho do Passo 4 for acionado.
+    </p>
+  </div>
+
+  <div class="cartao">
+    <h3 style="color: var(--verde); margin-bottom: 14px;">Indicadores de monitoramento</h3>
+    <div id="lista-indicadores"></div>
+    <button class="btn btn-primario mt-16" onclick="adicionarIndicador()">+ Adicionar indicador</button>
+  </div>
+
+  <div class="cartao">
+    <h3 style="color: var(--verde); margin-bottom: 14px;">Ciclo de revisão do plano</h3>
+    <div class="campo">
+      <label for="ciclo-revisao">Frequência de revisão</label>
+      <input type="text" id="ciclo-revisao" placeholder="Ex: a cada 3 anos" oninput="salvarEstado()">
+    </div>
+    <div class="campo">
+      <label for="responsavel-monitoramento">Responsável pelo monitoramento</label>
+      <input type="text" id="responsavel-monitoramento" placeholder="Ex: Secretaria Executiva do Comitê, em parceria com a agência de bacia" oninput="salvarEstado()">
+    </div>
+    <div class="campo">
+      <label for="condicoes-revisao-antecipada">Condições para revisão antecipada</label>
+      <textarea id="condicoes-revisao-antecipada" rows="3" placeholder="Liste situações que forçam uma revisão fora do ciclo regular, por exemplo: seca prolongada, evento extremo, atingimento de um gatilho do Passo 4." oninput="salvarEstado()"></textarea>
+    </div>
+  </div>
+
+  <!-- Painel de robustez (síntese do plano) -->
+  <div class="painel-robustez" id="painel-robustez"></div>
+
+  <div class="acoes">
+    <button class="btn btn-secundario" onclick="irEtapa(4)">← Voltar</button>
+    <button class="btn btn-primario" onclick="irEtapa(6)">Gerar relatório →</button>
+  </div>
+</section>
+
+<!-- ===== ETAPA 6: RELATÓRIO ===== -->
+<section id="etapa-6" class="etapa">
+  <h2 class="titulo-etapa">Relatório CRIDA para a reunião</h2>
+  <p class="subtitulo-etapa">
+    Preencha as informações da reunião e gere o relatório formatado para anexar à ata.
+  </p>
+
+  <div class="cartao">
+    <div class="campo">
+      <label for="rel-comite">Nome do comitê de bacia</label>
+      <input type="text" id="rel-comite" placeholder="Ex: Comitê da Bacia do Alto Paraguai">
+    </div>
+    <div class="campo">
+      <label for="rel-data">Data da reunião</label>
+      <input type="text" id="rel-data" placeholder="Ex: 15 de março de 2026">
+    </div>
+    <div class="campo">
+      <label for="rel-responsavel">Responsável pela condução do processo CRIDA</label>
+      <input type="text" id="rel-responsavel" placeholder="Ex: Secretaria Executiva do Comitê">
+    </div>
+    <div class="campo">
+      <label for="rel-participantes">Participantes do processo</label>
+      <textarea id="rel-participantes" rows="3" placeholder="Liste os segmentos e atores envolvidos na construção do plano CRIDA."></textarea>
+    </div>
+    <div class="campo">
+      <label for="rel-conclusao">Conclusões e próximos passos</label>
+      <textarea id="rel-conclusao" rows="4" placeholder="Registre as conclusões do comitê, compromissos assumidos e próximos passos do plano adaptativo."></textarea>
+    </div>
+  </div>
+
+  <div class="acoes">
+    <button class="btn btn-primario" onclick="gerarRelatorioPDF()">🖨️ Gerar PDF (imprimir)</button>
+    <button class="btn btn-agua" onclick="exportarHTML()">📄 Baixar relatório HTML</button>
+    <button class="btn btn-secundario" onclick="exportarCSV()">📊 Exportar dados (CSV)</button>
+    <button class="btn btn-secundario" onclick="exportarJSON()">💾 Salvar projeto (JSON)</button>
+    <button class="btn btn-secundario" onclick="irEtapa(5)">← Voltar ao Passo 5</button>
+  </div>
+
+  <div class="didatica mt-24">
+    <h3><span class="icone">📎</span> Sobre os formatos</h3>
+    <ul>
+      <li><strong>PDF</strong>: use "Imprimir" do navegador e escolha "Salvar como PDF". Melhor para anexar à ata.</li>
+      <li><strong>HTML</strong>: relatório autônomo que pode ser enviado por e-mail e aberto em qualquer navegador.</li>
+      <li><strong>CSV</strong>: dados estruturados da matriz de cenários e opções, para análise em planilha.</li>
+      <li><strong>JSON</strong>: salva o plano CRIDA completo para retomar em outra reunião.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<!-- ============== RODAPÉ ============== -->
+<footer>
+  <p>
+    <strong>Decide CRIDA</strong> · Instrumento educativo e participativo para planejamento adaptativo em comitês de bacia.
+  </p>
+  <p>
+    Baseado em UNESCO-IHP/ICIWaRM (2018). <em>Climate Risk Informed Decision Analysis (CRIDA): Collaborative Water Resources Planning for an Uncertain Future</em>.
+  </p>
+  <p style="margin-top: 14px;">
+    Elaborado por <strong>Ernandes Sobreira</strong>, Universidade do Estado de Mato Grosso · 2026
+  </p>
+  <p style="margin-top: 12px;">
+    Dados ficam apenas no seu navegador. Nada é enviado a servidores externos.
+  </p>
+  <p class="noprint" style="margin-top: 16px; font-size: 0.85rem;">
+    Versão 1.0 · Software livre · Mais informações: <a href="https://www.unesco.org/en/crida?hub=88428" target="_blank" rel="noopener">unesco.org/en/crida</a>
+  </p>
+</footer>
+
+<script>
+// ============================================================
+// DECIDE CRIDA — lógica da aplicação
+// ============================================================
+
+// ---------- ESTADO ----------
+let estado = {
+  modo: 'guiado',
+  rotulo: '',
+  los: { uso: '', indicador: '', limiar: '', horizonte: '', contexto: '' },
+  // Matriz de stress-test: eixos
+  stressEixos: {
+    precipitacao: [-30, -20, -10, 0, 10],  // em %
+    temperatura: [0, 1, 2, 3]              // em °C
+  },
+  stressResultados: {}, // { 'prec_-20_temp_2': 'cumpre' | 'marginal' | 'falha' }
+  opcoes: [],           // [{id, nome, descricao, testes: {cenarioKey: 'cumpre'|'marginal'|'falha'}}]
+  fases: [],            // [{id, horizonte, nome, descricao, gatilho}]
+  indicadores: [],      // [{id, nome, frequencia, responsavel, valorReferencia}]
+  etapaAtual: 0
+};
+
+// ---------- EXEMPLOS ----------
+const exemplos = {
+  abastecimento: {
+    rotulo: 'Abastecimento urbano · caso clássico CRIDA',
+    los: {
+      uso: 'abastecimento urbano',
+      indicador: 'confiabilidade de atendimento',
+      limiar: '95%',
+      horizonte: 'próximos 20 anos',
+      contexto: 'mesmo em anos secos'
+    },
+    stressResultados: {
+      'prec_10_temp_0': 'cumpre', 'prec_10_temp_1': 'cumpre', 'prec_10_temp_2': 'cumpre', 'prec_10_temp_3': 'marginal',
+      'prec_0_temp_0': 'cumpre', 'prec_0_temp_1': 'cumpre', 'prec_0_temp_2': 'marginal', 'prec_0_temp_3': 'falha',
+      'prec_-10_temp_0': 'cumpre', 'prec_-10_temp_1': 'marginal', 'prec_-10_temp_2': 'falha', 'prec_-10_temp_3': 'falha',
+      'prec_-20_temp_0': 'marginal', 'prec_-20_temp_1': 'falha', 'prec_-20_temp_2': 'falha', 'prec_-20_temp_3': 'falha',
+      'prec_-30_temp_0': 'falha', 'prec_-30_temp_1': 'falha', 'prec_-30_temp_2': 'falha', 'prec_-30_temp_3': 'falha'
+    },
+    opcoes: [
+      {
+        id: 'o1',
+        nome: 'A · Expandir armazenamento (nova barragem)',
+        descricao: 'Construção de reservatório adicional para aumentar a capacidade de regularização no período seco.',
+        testes: {
+          'prec_10_temp_0': 'cumpre','prec_10_temp_1': 'cumpre','prec_10_temp_2': 'cumpre','prec_10_temp_3': 'cumpre',
+          'prec_0_temp_0': 'cumpre','prec_0_temp_1': 'cumpre','prec_0_temp_2': 'cumpre','prec_0_temp_3': 'marginal',
+          'prec_-10_temp_0': 'cumpre','prec_-10_temp_1': 'cumpre','prec_-10_temp_2': 'marginal','prec_-10_temp_3': 'falha',
+          'prec_-20_temp_0': 'marginal','prec_-20_temp_1': 'falha','prec_-20_temp_2': 'falha','prec_-20_temp_3': 'falha',
+          'prec_-30_temp_0': 'falha','prec_-30_temp_1': 'falha','prec_-30_temp_2': 'falha','prec_-30_temp_3': 'falha'
+        }
+      },
+      {
+        id: 'o2',
+        nome: 'B · Reduzir demanda (eficiência + reúso)',
+        descricao: 'Programa amplo de redução de perdas, reúso industrial e eficiência residencial.',
+        testes: {
+          'prec_10_temp_0': 'cumpre','prec_10_temp_1': 'cumpre','prec_10_temp_2': 'cumpre','prec_10_temp_3': 'cumpre',
+          'prec_0_temp_0': 'cumpre','prec_0_temp_1': 'cumpre','prec_0_temp_2': 'cumpre','prec_0_temp_3': 'cumpre',
+          'prec_-10_temp_0': 'cumpre','prec_-10_temp_1': 'cumpre','prec_-10_temp_2': 'cumpre','prec_-10_temp_3': 'marginal',
+          'prec_-20_temp_0': 'cumpre','prec_-20_temp_1': 'marginal','prec_-20_temp_2': 'falha','prec_-20_temp_3': 'falha',
+          'prec_-30_temp_0': 'marginal','prec_-30_temp_1': 'falha','prec_-30_temp_2': 'falha','prec_-30_temp_3': 'falha'
+        }
+      },
+      {
+        id: 'o3',
+        nome: 'C · Diversificar fontes',
+        descricao: 'Dessalinização, captação de água de chuva e poços profundos complementares.',
+        testes: {
+          'prec_10_temp_0': 'cumpre','prec_10_temp_1': 'cumpre','prec_10_temp_2': 'cumpre','prec_10_temp_3': 'cumpre',
+          'prec_0_temp_0': 'cumpre','prec_0_temp_1': 'cumpre','prec_0_temp_2': 'cumpre','prec_0_temp_3': 'cumpre',
+          'prec_-10_temp_0': 'cumpre','prec_-10_temp_1': 'cumpre','prec_-10_temp_2': 'cumpre','prec_-10_temp_3': 'cumpre',
+          'prec_-20_temp_0': 'cumpre','prec_-20_temp_1': 'cumpre','prec_-20_temp_2': 'marginal','prec_-20_temp_3': 'marginal',
+          'prec_-30_temp_0': 'cumpre','prec_-30_temp_1': 'marginal','prec_-30_temp_2': 'falha','prec_-30_temp_3': 'falha'
+        }
+      },
+      {
+        id: 'o4',
+        nome: 'D · Combinação B + C',
+        descricao: 'Redução de demanda acoplada à diversificação de fontes. Alta robustez climática.',
+        testes: {
+          'prec_10_temp_0': 'cumpre','prec_10_temp_1': 'cumpre','prec_10_temp_2': 'cumpre','prec_10_temp_3': 'cumpre',
+          'prec_0_temp_0': 'cumpre','prec_0_temp_1': 'cumpre','prec_0_temp_2': 'cumpre','prec_0_temp_3': 'cumpre',
+          'prec_-10_temp_0': 'cumpre','prec_-10_temp_1': 'cumpre','prec_-10_temp_2': 'cumpre','prec_-10_temp_3': 'cumpre',
+          'prec_-20_temp_0': 'cumpre','prec_-20_temp_1': 'cumpre','prec_-20_temp_2': 'cumpre','prec_-20_temp_3': 'marginal',
+          'prec_-30_temp_0': 'cumpre','prec_-30_temp_1': 'cumpre','prec_-30_temp_2': 'marginal','prec_-30_temp_3': 'falha'
+        }
+      }
+    ],
+    fases: [
+      {
+        id: 'f1',
+        horizonte: 'Ano 0 a 5',
+        nome: 'Campanhas de eficiência e redução de perdas',
+        descricao: 'Programa de eficiência residencial, combate a perdas físicas e reúso industrial. Meta: reduzir demanda total em 10%.',
+        gatilho: 'Se a vazão mínima ficar abaixo do percentil 30 por dois anos consecutivos, acionar o próximo degrau.'
+      },
+      {
+        id: 'f2',
+        horizonte: 'Ano 5 a 10',
+        nome: 'Expansão do armazenamento',
+        descricao: 'Construção de reservatório complementar, acoplado à operação integrada com o reservatório existente.',
+        gatilho: 'Se a precipitação anual média cair mais de 15% em relação à linha de base histórica, iniciar planejamento da próxima fase.'
+      },
+      {
+        id: 'f3',
+        horizonte: 'Ano 10 em diante',
+        nome: 'Diversificação de fontes',
+        descricao: 'Entrada gradual de dessalinização e captação de chuva institucional. Modular, escalável conforme necessidade.',
+        gatilho: 'Monitoramento contínuo. Revisão do caminho a cada 5 anos.'
+      }
+    ],
+    indicadores: [
+      { id: 'i1', nome: 'Vazão mínima mensal', frequencia: 'Mensal', responsavel: 'Agência de bacia', valorReferencia: 'Percentil 30 da série histórica' },
+      { id: 'i2', nome: 'Precipitação anual', frequencia: 'Anual', responsavel: 'INMET / CPTEC', valorReferencia: 'Média histórica 1990-2020' },
+      { id: 'i3', nome: 'Consumo per capita', frequencia: 'Anual', responsavel: 'Concessionária', valorReferencia: 'Meta: menos de 150 L/hab/dia' },
+      { id: 'i4', nome: 'Nível do reservatório ao final da estiagem', frequencia: 'Anual', responsavel: 'Operador do sistema', valorReferencia: 'Mínimo de 40% da capacidade útil' }
+    ]
+  },
+  irrigacao: {
+    rotulo: 'Garantia de irrigação em bacia agrícola',
+    los: {
+      uso: 'irrigação agrícola',
+      indicador: 'atendimento da demanda outorgada',
+      limiar: '90%',
+      horizonte: 'ciclo de 15 anos',
+      contexto: 'para lavouras de grãos e hortifrúti'
+    },
+    stressResultados: {
+      'prec_10_temp_0': 'cumpre', 'prec_10_temp_1': 'cumpre', 'prec_10_temp_2': 'marginal', 'prec_10_temp_3': 'falha',
+      'prec_0_temp_0': 'cumpre', 'prec_0_temp_1': 'marginal', 'prec_0_temp_2': 'falha', 'prec_0_temp_3': 'falha',
+      'prec_-10_temp_0': 'marginal', 'prec_-10_temp_1': 'falha', 'prec_-10_temp_2': 'falha', 'prec_-10_temp_3': 'falha',
+      'prec_-20_temp_0': 'falha', 'prec_-20_temp_1': 'falha', 'prec_-20_temp_2': 'falha', 'prec_-20_temp_3': 'falha',
+      'prec_-30_temp_0': 'falha', 'prec_-30_temp_1': 'falha', 'prec_-30_temp_2': 'falha', 'prec_-30_temp_3': 'falha'
+    },
+    opcoes: [
+      { id: 'o1', nome: 'A · Modernização dos sistemas de irrigação', descricao: 'Conversão de aspersão convencional para gotejamento e pivô de alta eficiência.', testes: {} },
+      { id: 'o2', nome: 'B · Mudança de cultivares', descricao: 'Adoção de variedades mais tolerantes a estresse hídrico e térmico.', testes: {} },
+      { id: 'o3', nome: 'C · Armazenamento distribuído na propriedade', descricao: 'Pequenos reservatórios individuais com captação em período úmido.', testes: {} }
+    ],
+    fases: [
+      { id: 'f1', horizonte: 'Ano 0 a 3', nome: 'Programa de eficiência na irrigação', descricao: 'Apoio técnico e linha de crédito para modernização dos sistemas.', gatilho: 'Se mais de 20% das outorgas registrarem falta de atendimento por dois anos seguidos, passar à próxima fase.' },
+      { id: 'f2', horizonte: 'Ano 3 a 8', nome: 'Adoção de cultivares tolerantes', descricao: 'Extensão rural orientada e sementes adaptadas.', gatilho: 'Monitorar produtividade e avaliar necessidade da próxima fase.' }
+    ],
+    indicadores: [
+      { id: 'i1', nome: 'Atendimento de outorgas no período seco', frequencia: 'Anual', responsavel: 'Agência reguladora estadual', valorReferencia: 'Meta: acima de 90%' },
+      { id: 'i2', nome: 'Evapotranspiração de referência', frequencia: 'Mensal', responsavel: 'Empresa de assistência técnica', valorReferencia: 'Comparação com média histórica' }
+    ]
+  },
+  ecossistema: {
+    rotulo: 'Vazão ecológica em rio de bacia',
+    los: {
+      uso: 'vazão ecológica',
+      indicador: 'vazão mínima mensal no trecho crítico',
+      limiar: 'Q90 da série histórica',
+      horizonte: 'até 2050',
+      contexto: 'mantendo integridade do ecossistema aquático'
+    },
+    stressResultados: {
+      'prec_10_temp_0': 'cumpre', 'prec_10_temp_1': 'cumpre', 'prec_10_temp_2': 'marginal', 'prec_10_temp_3': 'marginal',
+      'prec_0_temp_0': 'cumpre', 'prec_0_temp_1': 'marginal', 'prec_0_temp_2': 'falha', 'prec_0_temp_3': 'falha',
+      'prec_-10_temp_0': 'marginal', 'prec_-10_temp_1': 'falha', 'prec_-10_temp_2': 'falha', 'prec_-10_temp_3': 'falha',
+      'prec_-20_temp_0': 'falha', 'prec_-20_temp_1': 'falha', 'prec_-20_temp_2': 'falha', 'prec_-20_temp_3': 'falha',
+      'prec_-30_temp_0': 'falha', 'prec_-30_temp_1': 'falha', 'prec_-30_temp_2': 'falha', 'prec_-30_temp_3': 'falha'
+    },
+    opcoes: [
+      { id: 'o1', nome: 'A · Revisão do marco regulatório de outorgas', descricao: 'Redução sazonal das outorgas em períodos críticos, priorizando usos essenciais e vazão ecológica.', testes: {} },
+      { id: 'o2', nome: 'B · Recuperação de matas ciliares e nascentes', descricao: 'Programa de pagamento por serviços ambientais na zona de cabeceira.', testes: {} },
+      { id: 'o3', nome: 'C · Operação integrada de reservatórios', descricao: 'Revisão dos regimes de operação para garantir vazão de base durante secas.', testes: {} }
+    ],
+    fases: [
+      { id: 'f1', horizonte: 'Ano 0 a 3', nome: 'Revisão de regras de outorga', descricao: 'Marco regulatório sensível a secas, com hierarquia de usos em períodos críticos.', gatilho: 'Se vazão cair abaixo de Q90 por três meses consecutivos em dois anos seguidos, ampliar o programa.' },
+      { id: 'f2', horizonte: 'Ano 3 a 10', nome: 'PSA e recuperação de cabeceiras', descricao: 'Restauração florestal nas áreas prioritárias, com remuneração a proprietários.', gatilho: 'Monitorar recuperação da vazão de base.' }
+    ],
+    indicadores: [
+      { id: 'i1', nome: 'Vazão mínima no trecho crítico', frequencia: 'Diário', responsavel: 'Agência de bacia', valorReferencia: 'Referência Q90' },
+      { id: 'i2', nome: 'Integridade biológica (IBI)', frequencia: 'Semestral', responsavel: 'Universidade parceira', valorReferencia: 'Estável ou em melhora' }
+    ]
+  }
+};
+
+// ---------- NAVEGAÇÃO ----------
+function irEtapa(num) {
+  document.querySelectorAll('section.etapa').forEach(s => s.classList.remove('ativa'));
+  document.getElementById('etapa-' + num).classList.add('ativa');
+  document.querySelectorAll('nav.principal button').forEach(b => {
+    b.classList.toggle('ativo', b.dataset.etapa == num);
+  });
+  estado.etapaAtual = num;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Re-renderizar conteúdos dinâmicos conforme a etapa
+  if (num === 2) renderizarMatrizStress();
+  if (num === 3) renderizarOpcoes();
+  if (num === 4) renderizarFases();
+  if (num === 5) { renderizarIndicadores(); renderizarPainelRobustez(); }
+}
+
+document.querySelectorAll('nav.principal button').forEach(btn => {
+  btn.addEventListener('click', () => irEtapa(parseInt(btn.dataset.etapa)));
+});
+
+// ---------- MODO ----------
+document.querySelectorAll('.modo-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.modo-card').forEach(c => c.classList.remove('selecionado'));
+    card.classList.add('selecionado');
+    estado.modo = card.dataset.modo;
+    aplicarModo();
+  });
+});
+function aplicarModo() {
+  const mostrar = estado.modo !== 'especialista';
+  document.querySelectorAll('.exp-guiado').forEach(el => {
+    el.style.display = mostrar ? '' : 'none';
+  });
+}
+
+// ---------- LoS ----------
+function atualizarLoS() {
+  estado.los.uso = document.getElementById('los-uso').value;
+  estado.los.indicador = document.getElementById('los-indicador').value;
+  estado.los.limiar = document.getElementById('los-limiar').value;
+  estado.los.horizonte = document.getElementById('los-horizonte').value;
+  estado.los.contexto = document.getElementById('los-contexto').value;
+
+  const el = document.getElementById('los-frase');
+  const { uso, indicador, limiar, horizonte, contexto } = estado.los;
+
+  if (!uso && !indicador && !limiar && !horizonte) {
+    el.textContent = 'Preencha os campos acima para ver o LoS montado.';
+    return;
+  }
+
+  let frase = 'Garantir ';
+  if (indicador) frase += `<em>${escapeHTML(indicador)}</em>`; else frase += '<em>[indicador]</em>';
+  if (limiar) frase += ` de <em>${escapeHTML(limiar)}</em>`;
+  if (uso) frase += ` para <em>${escapeHTML(uso)}</em>`;
+  if (contexto) frase += `, ${escapeHTML(contexto)}`;
+  if (horizonte) frase += `, no horizonte de <em>${escapeHTML(horizonte)}</em>`;
+  frase += '.';
+
+  el.innerHTML = frase;
+  salvarEstado();
+}
+
+function preencherCamposLoS() {
+  document.getElementById('los-uso').value = estado.los.uso || '';
+  document.getElementById('los-indicador').value = estado.los.indicador || '';
+  document.getElementById('los-limiar').value = estado.los.limiar || '';
+  document.getElementById('los-horizonte').value = estado.los.horizonte || '';
+  document.getElementById('los-contexto').value = estado.los.contexto || '';
+  atualizarLoS();
+}
+
+// ---------- STRESS-TEST MATRIX ----------
+function cenarioKey(prec, temp) { return `prec_${prec}_temp_${temp}`; }
+
+function renderizarMatrizStress() {
+  const tabela = document.getElementById('matriz-stress');
+  tabela.innerHTML = '';
+
+  // Cabeçalho: primeira coluna "Precipitação" e colunas de temperatura
+  let thead = '<thead><tr><th>Precipitação \\ Temperatura</th>';
+  estado.stressEixos.temperatura.forEach(t => {
+    thead += `<th>${t > 0 ? '+' : ''}${t} °C</th>`;
+  });
+  thead += '</tr></thead>';
+  tabela.innerHTML += thead;
+
+  // Corpo: uma linha por nível de precipitação (ordem: maior para menor)
+  const precOrder = [...estado.stressEixos.precipitacao].sort((a,b) => b - a);
+  let tbody = '<tbody>';
+  precOrder.forEach(p => {
+    tbody += `<tr><td>${p > 0 ? '+' : ''}${p}% ${p === 0 ? '(referência)' : ''}</td>`;
+    estado.stressEixos.temperatura.forEach(t => {
+      const k = cenarioKey(p, t);
+      const v = estado.stressResultados[k] || 'nao_avaliado';
+      const { classe, texto } = statusVisual(v);
+      tbody += `<td><button class="status-btn ${classe}" onclick="alternarStatus('${k}')">${texto}</button></td>`;
+    });
+    tbody += '</tr>';
+  });
+  tbody += '</tbody>';
+  tabela.innerHTML += tbody;
+
+  atualizarResumoStress();
+}
+
+function statusVisual(v) {
+  if (v === 'cumpre') return { classe: 'cumpre', texto: '✓ Cumpre' };
+  if (v === 'falha') return { classe: 'falha', texto: '✗ Falha' };
+  if (v === 'marginal') return { classe: 'marginal', texto: '⚠ Marginal' };
+  return { classe: '', texto: '— não avaliado' };
+}
+
+function alternarStatus(k) {
+  const v = estado.stressResultados[k];
+  const ordem = ['cumpre', 'marginal', 'falha', null];
+  const atual = ordem.indexOf(v === undefined ? null : v);
+  const prox = ordem[(atual + 1) % ordem.length];
+  if (prox === null) delete estado.stressResultados[k];
+  else estado.stressResultados[k] = prox;
+  renderizarMatrizStress();
+  salvarEstado();
+}
+
+function atualizarResumoStress() {
+  const total = estado.stressEixos.precipitacao.length * estado.stressEixos.temperatura.length;
+  const cumpre = Object.values(estado.stressResultados).filter(v => v === 'cumpre').length;
+  const marginal = Object.values(estado.stressResultados).filter(v => v === 'marginal').length;
+  const falha = Object.values(estado.stressResultados).filter(v => v === 'falha').length;
+  const pctCumpre = total > 0 ? Math.round((cumpre / total) * 100) : 0;
+
+  let leitura = '';
+  if (pctCumpre >= 70) leitura = 'Sistema atual tem boa robustez climática. Adaptação pode ser incremental.';
+  else if (pctCumpre >= 40) leitura = 'Sistema atual tem robustez moderada. Adaptação é recomendada com urgência moderada.';
+  else leitura = 'Sistema atual tem baixa robustez climática. Adaptação é necessária com urgência alta.';
+
+  document.getElementById('resumo-stress').innerHTML = `
+    <div class="didatica agua">
+      <h3><span class="icone">📊</span> Síntese do stress-test</h3>
+      <p>De ${total} cenários testados: <strong>${cumpre} cumprem</strong> o LoS, <strong>${marginal} são marginais</strong>, <strong>${falha} falham</strong>.</p>
+      <div style="height: 24px; background: var(--cinza-borda); border-radius: 12px; overflow: hidden; margin: 12px 0;">
+        <div style="display: flex; height: 100%;">
+          ${cumpre > 0 ? `<div style="width: ${(cumpre/total)*100}%; background: var(--verde-medio);" title="Cumpre: ${cumpre}"></div>` : ''}
+          ${marginal > 0 ? `<div style="width: ${(marginal/total)*100}%; background: var(--laranja);" title="Marginal: ${marginal}"></div>` : ''}
+          ${falha > 0 ? `<div style="width: ${(falha/total)*100}%; background: var(--vermelho);" title="Falha: ${falha}"></div>` : ''}
+        </div>
+      </div>
+      <p><strong>Leitura</strong>: ${leitura}</p>
+    </div>
+  `;
+}
+
+// ---------- OPÇÕES (Passo 3) ----------
+function renderizarOpcoes() {
+  const container = document.getElementById('lista-opcoes');
+  container.innerHTML = '';
+
+  if (estado.opcoes.length === 0) {
+    container.innerHTML = '<p style="color: var(--cinza-secundario); padding: 20px; text-align: center;">Nenhuma opção cadastrada. Clique em "Adicionar opção de adaptação".</p>';
+    return;
+  }
+
+  estado.opcoes.forEach(op => {
+    const robustez = calcularRobustezOpcao(op);
+    const card = document.createElement('div');
+    card.className = 'opcao-card';
+    card.innerHTML = `
+      <h4>
+        <span>${escapeHTML(op.nome || 'Opção sem nome')}</span>
+        <span class="indicador-robustez ${robustez.nivel}">Robustez: ${robustez.pctCumpre}% dos cenários</span>
+      </h4>
+      <div class="campo">
+        <label>Nome da opção</label>
+        <input type="text" placeholder="Ex: A · Expandir armazenamento" value="${escapeHTML(op.nome)}" data-oid="${op.id}" data-campo="nome">
+      </div>
+      <div class="campo">
+        <label>Descrição</label>
+        <textarea rows="2" placeholder="Descreva a proposta de adaptação..." data-oid="${op.id}" data-campo="descricao">${escapeHTML(op.descricao)}</textarea>
+      </div>
+      <div class="campo">
+        <label>Teste da opção nos cenários do Passo 2 (clique em cada botão para alternar)</label>
+        <div class="opcao-testes">
+          ${gerarBotoesTeste(op)}
+        </div>
+      </div>
+      <div class="flex-row">
+        <button class="btn btn-secundario btn-pequeno" onclick="copiarTestesDoSistema('${op.id}')">Copiar do Passo 2 (sistema atual)</button>
+        <button class="btn btn-vermelho btn-pequeno" onclick="removerOpcao('${op.id}')">Remover opção</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // Listeners para campos de texto da opção
+  container.querySelectorAll('input[data-oid], textarea[data-oid]').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const oid = e.target.dataset.oid;
+      const campo = e.target.dataset.campo;
+      const op = estado.opcoes.find(o => o.id === oid);
+      if (!op) return;
+      op[campo] = e.target.value;
+      salvarEstado();
+    });
+  });
+}
+
+function gerarBotoesTeste(op) {
+  let html = '';
+  const precOrder = [...estado.stressEixos.precipitacao].sort((a,b) => b - a);
+  precOrder.forEach(p => {
+    estado.stressEixos.temperatura.forEach(t => {
+      const k = cenarioKey(p, t);
+      const v = op.testes[k] || 'nao_avaliado';
+      const { classe, texto } = statusVisual(v);
+      const rotulo = `${p > 0 ? '+' : ''}${p}% · ${t > 0 ? '+' : ''}${t}°C`;
+      html += `
+        <div class="opcao-teste-item">
+          <span style="font-weight: 600;">${rotulo}</span>
+          <button class="status-btn ${classe}" onclick="alternarTesteOpcao('${op.id}','${k}')">${texto}</button>
+        </div>
+      `;
+    });
+  });
+  return html;
+}
+
+function alternarTesteOpcao(oid, k) {
+  const op = estado.opcoes.find(o => o.id === oid);
+  if (!op) return;
+  const ordem = ['cumpre', 'marginal', 'falha', null];
+  const atual = ordem.indexOf(op.testes[k] === undefined ? null : op.testes[k]);
+  const prox = ordem[(atual + 1) % ordem.length];
+  if (prox === null) delete op.testes[k];
+  else op.testes[k] = prox;
+  renderizarOpcoes();
+  salvarEstado();
+}
+
+function copiarTestesDoSistema(oid) {
+  const op = estado.opcoes.find(o => o.id === oid);
+  if (!op) return;
+  op.testes = JSON.parse(JSON.stringify(estado.stressResultados));
+  renderizarOpcoes();
+  salvarEstado();
+}
+
+function calcularRobustezOpcao(op) {
+  const total = estado.stressEixos.precipitacao.length * estado.stressEixos.temperatura.length;
+  const cumpre = Object.values(op.testes).filter(v => v === 'cumpre').length;
+  const pctCumpre = total > 0 ? Math.round((cumpre / total) * 100) : 0;
+  let nivel = 'alta';
+  if (pctCumpre < 40) nivel = 'baixa';
+  else if (pctCumpre < 70) nivel = 'media';
+  return { pctCumpre, nivel, cumpre, total };
+}
+
+function adicionarOpcao() {
+  estado.opcoes.push({ id: 'o' + Date.now(), nome: '', descricao: '', testes: {} });
+  renderizarOpcoes();
+  salvarEstado();
+}
+
+function removerOpcao(id) {
+  if (!confirm('Remover esta opção?')) return;
+  estado.opcoes = estado.opcoes.filter(o => o.id !== id);
+  renderizarOpcoes();
+  salvarEstado();
+}
+
+// ---------- FASES DO CAMINHO ADAPTATIVO (Passo 4) ----------
+function renderizarFases() {
+  const container = document.getElementById('lista-fases');
+  container.innerHTML = '';
+
+  if (estado.fases.length === 0) {
+    container.innerHTML = '<p style="color: var(--cinza-secundario); padding: 20px; text-align: center;">Nenhuma fase cadastrada. Adicione a primeira fase do seu caminho adaptativo.</p>';
+    return;
+  }
+
+  estado.fases.forEach((f, idx) => {
+    const card = document.createElement('div');
+    card.className = 'fase-card';
+    card.innerHTML = `
+      <div class="fase-header">
+        <span class="fase-tempo">${escapeHTML(f.horizonte || 'Ano ?')}</span>
+        <h4>Fase ${idx + 1}: ${escapeHTML(f.nome || '(sem nome)')}</h4>
+        <button class="btn btn-vermelho btn-pequeno" onclick="removerFase('${f.id}')">Remover</button>
+      </div>
+      <div class="campo">
+        <label>Horizonte temporal</label>
+        <input type="text" placeholder="Ex: Ano 0 a 5" value="${escapeHTML(f.horizonte)}" data-fid="${f.id}" data-campo="horizonte">
+      </div>
+      <div class="campo">
+        <label>Nome da fase (ação principal)</label>
+        <input type="text" placeholder="Ex: Campanhas de eficiência e redução de perdas" value="${escapeHTML(f.nome)}" data-fid="${f.id}" data-campo="nome">
+      </div>
+      <div class="campo">
+        <label>Descrição da ação</label>
+        <textarea rows="2" placeholder="O que exatamente será feito nesta fase?" data-fid="${f.id}" data-campo="descricao">${escapeHTML(f.descricao)}</textarea>
+      </div>
+      <div class="gatilho-box">
+        <strong>Gatilho para passar à próxima fase</strong>
+        <textarea rows="2" style="margin-top: 6px;" placeholder="Ex: se a vazão mínima ficar abaixo do percentil 30 por dois anos consecutivos, acionar a próxima fase." data-fid="${f.id}" data-campo="gatilho">${escapeHTML(f.gatilho)}</textarea>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll('[data-fid]').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const fid = e.target.dataset.fid;
+      const campo = e.target.dataset.campo;
+      const f = estado.fases.find(x => x.id === fid);
+      if (!f) return;
+      f[campo] = e.target.value;
+      salvarEstado();
+    });
+  });
+}
+
+function adicionarFase() {
+  estado.fases.push({ id: 'f' + Date.now(), horizonte: '', nome: '', descricao: '', gatilho: '' });
+  renderizarFases();
+  salvarEstado();
+}
+
+function removerFase(id) {
+  if (!confirm('Remover esta fase?')) return;
+  estado.fases = estado.fases.filter(f => f.id !== id);
+  renderizarFases();
+  salvarEstado();
+}
+
+// ---------- INDICADORES (Passo 5) ----------
+function renderizarIndicadores() {
+  const container = document.getElementById('lista-indicadores');
+  container.innerHTML = '';
+
+  if (estado.indicadores.length === 0) {
+    container.innerHTML = '<p style="color: var(--cinza-secundario); padding: 20px; text-align: center;">Nenhum indicador cadastrado. Adicione os primeiros.</p>';
+  }
+
+  estado.indicadores.forEach((ind, idx) => {
+    const card = document.createElement('div');
+    card.className = 'indicador-card';
+    card.innerHTML = `
+      <div class="indicador-grid">
+        <div class="campo" style="margin:0;">
+          <label>Indicador ${idx + 1}</label>
+          <input type="text" placeholder="Ex: Vazão mínima mensal" value="${escapeHTML(ind.nome)}" data-iid="${ind.id}" data-campo="nome">
+        </div>
+        <div class="campo" style="margin:0;">
+          <label>Frequência</label>
+          <input type="text" placeholder="Ex: Mensal" value="${escapeHTML(ind.frequencia)}" data-iid="${ind.id}" data-campo="frequencia">
+        </div>
+        <div class="campo" style="margin:0;">
+          <label>Responsável</label>
+          <input type="text" placeholder="Ex: Agência de bacia" value="${escapeHTML(ind.responsavel)}" data-iid="${ind.id}" data-campo="responsavel">
+        </div>
+        <div class="campo" style="margin:0;">
+          <label>Valor de referência</label>
+          <input type="text" placeholder="Ex: Q90" value="${escapeHTML(ind.valorReferencia)}" data-iid="${ind.id}" data-campo="valorReferencia">
+        </div>
+      </div>
+      <button class="btn btn-vermelho btn-pequeno mt-16" onclick="removerIndicador('${ind.id}')">Remover indicador</button>
+    `;
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll('[data-iid]').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const iid = e.target.dataset.iid;
+      const campo = e.target.dataset.campo;
+      const ind = estado.indicadores.find(x => x.id === iid);
+      if (!ind) return;
+      ind[campo] = e.target.value;
+      salvarEstado();
+    });
+  });
+}
+
+function adicionarIndicador() {
+  estado.indicadores.push({ id: 'i' + Date.now(), nome: '', frequencia: '', responsavel: '', valorReferencia: '' });
+  renderizarIndicadores();
+  salvarEstado();
+}
+
+function removerIndicador(id) {
+  if (!confirm('Remover este indicador?')) return;
+  estado.indicadores = estado.indicadores.filter(i => i.id !== id);
+  renderizarIndicadores();
+  salvarEstado();
+}
+
+// ---------- PAINEL DE ROBUSTEZ (síntese visual do plano) ----------
+function renderizarPainelRobustez() {
+  const c = document.getElementById('painel-robustez');
+  const total = estado.stressEixos.precipitacao.length * estado.stressEixos.temperatura.length;
+  const sistemaAtualCumpre = Object.values(estado.stressResultados).filter(v => v === 'cumpre').length;
+  const pctSistema = total > 0 ? Math.round((sistemaAtualCumpre / total) * 100) : 0;
+
+  let barrasOpcoes = '';
+  estado.opcoes.forEach(op => {
+    const r = calcularRobustezOpcao(op);
+    barrasOpcoes += `
+      <div style="margin-bottom: 12px;">
+        <div style="font-weight: 600; margin-bottom: 4px;">${escapeHTML(op.nome || 'Opção sem nome')}</div>
+        <div class="barra-robustez">
+          <div class="barra-robustez-fill ${r.nivel}" style="width: ${Math.max(5, r.pctCumpre)}%;">${r.pctCumpre}%</div>
+        </div>
+      </div>
+    `;
+  });
+
+  const nivelSistema = pctSistema < 40 ? 'baixa' : pctSistema < 70 ? 'media' : 'alta';
+
+  c.innerHTML = `
+    <h3><span style="display:inline-flex;width:32px;height:32px;background:var(--verde-claro);border-radius:50%;align-items:center;justify-content:center;font-size:1.1rem;margin-right:8px;">📈</span>Síntese da robustez climática</h3>
+    <p style="color: var(--cinza-secundario); margin-bottom: 14px;">Percentual de cenários em que cada configuração cumpre o LoS definido no Passo 1.</p>
+
+    <div style="margin-bottom: 18px;">
+      <div style="font-weight: 600; margin-bottom: 4px;">Sistema atual (sem adaptação)</div>
+      <div class="barra-robustez">
+        <div class="barra-robustez-fill ${nivelSistema}" style="width: ${Math.max(5, pctSistema)}%;">${pctSistema}%</div>
+      </div>
+    </div>
+
+    <div style="border-top: 1px solid var(--cinza-borda); padding-top: 14px; margin-top: 14px;">
+      <div style="font-weight: 700; color: var(--verde); margin-bottom: 10px;">Opções avaliadas</div>
+      ${barrasOpcoes || '<p style="color: var(--cinza-secundario);">Nenhuma opção avaliada ainda.</p>'}
+    </div>
+  `;
+}
+
+// ---------- CARREGAR EXEMPLO ----------
+function carregarExemplo(chave) {
+  const ex = exemplos[chave];
+  if (!ex) return;
+  estado.rotulo = ex.rotulo;
+  estado.los = JSON.parse(JSON.stringify(ex.los));
+  estado.stressResultados = JSON.parse(JSON.stringify(ex.stressResultados));
+  estado.opcoes = JSON.parse(JSON.stringify(ex.opcoes));
+  estado.fases = JSON.parse(JSON.stringify(ex.fases));
+  estado.indicadores = JSON.parse(JSON.stringify(ex.indicadores));
+  preencherCamposLoS();
+  salvarEstado();
+  alert('Exemplo "' + ex.rotulo + '" carregado. Avance para o Passo 1 para conferir o LoS.');
+}
+
+function iniciarDoZero() {
+  if (!confirm('Isto apaga todos os dados atuais. Continuar?')) return;
+  estado.rotulo = '';
+  estado.los = { uso: '', indicador: '', limiar: '', horizonte: '', contexto: '' };
+  estado.stressResultados = {};
+  estado.opcoes = [];
+  estado.fases = [];
+  estado.indicadores = [];
+  preencherCamposLoS();
+  renderizarMatrizStress();
+  renderizarOpcoes();
+  renderizarFases();
+  renderizarIndicadores();
+  salvarEstado();
+  alert('Pronto. Avance para o Passo 1 e comece seu plano CRIDA.');
+}
+
+// ---------- EXPORTAÇÕES ----------
+function gerarRelatorioPDF() {
+  const etapasImprimir = [1, 2, 3, 4, 5, 6];
+  document.querySelectorAll('section.etapa').forEach(s => {
+    const num = parseInt(s.id.replace('etapa-', ''));
+    s.style.display = etapasImprimir.includes(num) ? 'block' : 'none';
+  });
+  // garantir que conteúdos dinâmicos estão renderizados
+  renderizarMatrizStress();
+  renderizarOpcoes();
+  renderizarFases();
+  renderizarIndicadores();
+  renderizarPainelRobustez();
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      document.querySelectorAll('section.etapa').forEach(s => s.style.display = '');
+      irEtapa(estado.etapaAtual);
+    }, 500);
+  }, 300);
+}
+
+function exportarHTML() {
+  const comite = document.getElementById('rel-comite').value || 'Comitê de Bacia';
+  const data = document.getElementById('rel-data').value || new Date().toLocaleDateString('pt-BR');
+  const responsavel = document.getElementById('rel-responsavel').value || '';
+  const participantes = document.getElementById('rel-participantes').value || '';
+  const conclusao = document.getElementById('rel-conclusao').value || '';
+  const cicloRev = document.getElementById('ciclo-revisao').value || '';
+  const respMon = document.getElementById('responsavel-monitoramento').value || '';
+  const condRev = document.getElementById('condicoes-revisao-antecipada').value || '';
+
+  const total = estado.stressEixos.precipitacao.length * estado.stressEixos.temperatura.length;
+  const sistemaAtualCumpre = Object.values(estado.stressResultados).filter(v => v === 'cumpre').length;
+  const pctSistema = total > 0 ? Math.round((sistemaAtualCumpre / total) * 100) : 0;
+
+  // Frase LoS
+  const l = estado.los;
+  let losFrase = 'Garantir ';
+  if (l.indicador) losFrase += l.indicador; else losFrase += '[indicador]';
+  if (l.limiar) losFrase += ' de ' + l.limiar;
+  if (l.uso) losFrase += ' para ' + l.uso;
+  if (l.contexto) losFrase += ', ' + l.contexto;
+  if (l.horizonte) losFrase += ', no horizonte de ' + l.horizonte;
+  losFrase += '.';
+
+  let html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+  <title>Plano CRIDA · ${escapeHTML(comite)}</title>
+  <style>
+    body{font-family:Segoe UI,system-ui,sans-serif;max-width:900px;margin:40px auto;padding:20px;color:#1a1a1a;line-height:1.6;}
+    h1{color:#1B6B61;border-bottom:3px solid #2A9D8F;padding-bottom:10px;}
+    h2{color:#2A9D8F;margin-top:32px;}
+    h3{color:#1B6B61;margin-top:20px;}
+    table{width:100%;border-collapse:collapse;margin:12px 0;}
+    th{background:#1B6B61;color:white;padding:10px;text-align:left;font-size:0.9em;}
+    td{padding:8px 10px;border-bottom:1px solid #e5e5e5;font-size:0.95em;}
+    .meta{background:#D4EDE8;padding:16px;border-radius:8px;margin:16px 0;}
+    .los{background:#1B6B61;color:white;padding:18px;border-radius:8px;font-size:1.05em;margin:16px 0;}
+    .fase{border-left:5px solid #2A9D8F;padding:14px;margin:10px 0;background:#F5FAF9;border-radius:8px;}
+    .gatilho{background:#FDECD9;padding:10px;border-left:4px solid #F4A261;margin-top:8px;border-radius:4px;font-size:0.92em;}
+    .cumpre{color:#1B6B61;font-weight:700;} .falha{color:#8F2F15;font-weight:700;} .marginal{color:#8F4A12;font-weight:700;}
+    .footer{margin-top:40px;padding-top:20px;border-top:1px solid #e5e5e5;font-size:0.85em;color:#666;}
+  </style></head><body>
+  <h1>Plano CRIDA</h1>
+  <div class="meta">
+    <strong>Comitê:</strong> ${escapeHTML(comite)}<br>
+    <strong>Data:</strong> ${escapeHTML(data)}<br>
+    <strong>Responsável:</strong> ${escapeHTML(responsavel)}<br>
+    ${estado.rotulo ? '<strong>Caso:</strong> ' + escapeHTML(estado.rotulo) + '<br>' : ''}
+    ${participantes ? '<strong>Participantes:</strong> ' + escapeHTML(participantes).replace(/\n/g,'<br>') : ''}
+  </div>
+
+  <h2>Passo 1 · Nível de Serviço (LoS)</h2>
+  <div class="los">${escapeHTML(losFrase)}</div>
+
+  <h2>Passo 2 · Stress-test climático do sistema atual</h2>
+  <p>Cenários em que o sistema atual cumpre o LoS: <strong>${pctSistema}%</strong> de ${total} combinações testadas.</p>
+  <table><thead><tr><th>Precipitação \\ Temperatura</th>`;
+  estado.stressEixos.temperatura.forEach(t => {
+    html += `<th>${t > 0 ? '+' : ''}${t}°C</th>`;
+  });
+  html += '</tr></thead><tbody>';
+  const precOrder = [...estado.stressEixos.precipitacao].sort((a,b)=>b-a);
+  precOrder.forEach(p => {
+    html += `<tr><td><strong>${p > 0 ? '+' : ''}${p}%</strong></td>`;
+    estado.stressEixos.temperatura.forEach(t => {
+      const v = estado.stressResultados[cenarioKey(p,t)] || '—';
+      const cls = v === 'cumpre' ? 'cumpre' : v === 'falha' ? 'falha' : v === 'marginal' ? 'marginal' : '';
+      const texto = v === 'cumpre' ? 'Cumpre' : v === 'falha' ? 'Falha' : v === 'marginal' ? 'Marginal' : '—';
+      html += `<td class="${cls}">${texto}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+
+  html += '<h2>Passo 3 · Opções de adaptação</h2>';
+  estado.opcoes.forEach(op => {
+    const r = calcularRobustezOpcao(op);
+    html += `<h3>${escapeHTML(op.nome)}</h3>
+    <p>${escapeHTML(op.descricao)}</p>
+    <p><strong>Robustez:</strong> ${r.pctCumpre}% dos cenários (${r.cumpre} de ${r.total})</p>`;
+  });
+
+  html += '<h2>Passo 4 · Caminho adaptativo</h2>';
+  estado.fases.forEach((f, idx) => {
+    html += `<div class="fase">
+      <strong>Fase ${idx + 1} · ${escapeHTML(f.horizonte)}</strong><br>
+      <strong>${escapeHTML(f.nome)}</strong><br>
+      ${escapeHTML(f.descricao)}
+      ${f.gatilho ? '<div class="gatilho"><strong>Gatilho:</strong> ' + escapeHTML(f.gatilho) + '</div>' : ''}
+    </div>`;
+  });
+
+  html += '<h2>Passo 5 · Monitoramento e revisão</h2>';
+  if (cicloRev) html += `<p><strong>Ciclo de revisão:</strong> ${escapeHTML(cicloRev)}</p>`;
+  if (respMon) html += `<p><strong>Responsável pelo monitoramento:</strong> ${escapeHTML(respMon)}</p>`;
+  if (condRev) html += `<p><strong>Condições para revisão antecipada:</strong> ${escapeHTML(condRev).replace(/\n/g,'<br>')}</p>`;
+
+  if (estado.indicadores.length > 0) {
+    html += '<h3>Indicadores</h3><table><thead><tr><th>Indicador</th><th>Frequência</th><th>Responsável</th><th>Referência</th></tr></thead><tbody>';
+    estado.indicadores.forEach(i => {
+      html += `<tr><td>${escapeHTML(i.nome)}</td><td>${escapeHTML(i.frequencia)}</td><td>${escapeHTML(i.responsavel)}</td><td>${escapeHTML(i.valorReferencia)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+  }
+
+  if (conclusao) html += '<h2>Conclusões e próximos passos</h2><p>' + escapeHTML(conclusao).replace(/\n/g,'<br>') + '</p>';
+
+  html += `<div class="footer">Relatório gerado pela plataforma Decide CRIDA · Instrumento educativo e participativo para planejamento adaptativo em comitês de bacia · Elaborado por Ernandes Sobreira, Universidade do Estado de Mato Grosso · 2026<br>Baseado em UNESCO-IHP/ICIWaRM (2018)<br>${new Date().toLocaleString('pt-BR')}</div></body></html>`;
+
+  download(html, 'plano_crida.html', 'text/html');
+}
+
+function exportarCSV() {
+  let csv = 'Decide CRIDA - Exportação\n\n';
+  csv += 'Seção;Conteúdo\n';
+  csv += `LoS - Uso;${estado.los.uso}\n`;
+  csv += `LoS - Indicador;${estado.los.indicador}\n`;
+  csv += `LoS - Limiar;${estado.los.limiar}\n`;
+  csv += `LoS - Horizonte;${estado.los.horizonte}\n`;
+  csv += `LoS - Contexto;${estado.los.contexto}\n\n`;
+
+  csv += 'MATRIZ STRESS-TEST (sistema atual)\n';
+  csv += 'Precipitacao';
+  estado.stressEixos.temperatura.forEach(t => csv += `;${t > 0 ? '+' : ''}${t}C`);
+  csv += '\n';
+  const precOrder = [...estado.stressEixos.precipitacao].sort((a,b)=>b-a);
+  precOrder.forEach(p => {
+    csv += `${p > 0 ? '+' : ''}${p}%`;
+    estado.stressEixos.temperatura.forEach(t => {
+      csv += ';' + (estado.stressResultados[cenarioKey(p,t)] || '-');
+    });
+    csv += '\n';
+  });
+  csv += '\n';
+
+  csv += 'OPCOES\n';
+  csv += 'Nome;Descricao;Robustez (% cenarios cumpridos)\n';
+  estado.opcoes.forEach(op => {
+    const r = calcularRobustezOpcao(op);
+    csv += `"${op.nome}";"${op.descricao.replace(/"/g,'""')}";${r.pctCumpre}%\n`;
+  });
+  csv += '\n';
+
+  csv += 'FASES DO CAMINHO ADAPTATIVO\n';
+  csv += 'Horizonte;Nome;Descricao;Gatilho\n';
+  estado.fases.forEach(f => {
+    csv += `"${f.horizonte}";"${f.nome}";"${f.descricao.replace(/"/g,'""')}";"${f.gatilho.replace(/"/g,'""')}"\n`;
+  });
+  csv += '\n';
+
+  csv += 'INDICADORES\n';
+  csv += 'Nome;Frequencia;Responsavel;Referencia\n';
+  estado.indicadores.forEach(i => {
+    csv += `"${i.nome}";"${i.frequencia}";"${i.responsavel}";"${i.valorReferencia}"\n`;
+  });
+
+  download('\uFEFF' + csv, 'plano_crida.csv', 'text/csv;charset=utf-8');
+}
+
+function exportarJSON() {
+  const j = JSON.stringify({ versao: '1.0', ferramenta: 'Decide CRIDA', gerado: new Date().toISOString(), ...estado }, null, 2);
+  download(j, 'plano_crida.json', 'application/json');
+}
+
+function download(conteudo, nome, mime) {
+  const blob = new Blob([conteudo], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nome;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+}
+
+// ---------- PERSISTÊNCIA ----------
+let estadoSalvo = null;
+function salvarEstado() { estadoSalvo = JSON.parse(JSON.stringify(estado)); }
+
+function carregarSalvo() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const d = JSON.parse(ev.target.result);
+        if (d.los && d.stressResultados !== undefined) {
+          estado = { ...estado, ...d };
+          preencherCamposLoS();
+          renderizarMatrizStress();
+          renderizarOpcoes();
+          renderizarFases();
+          renderizarIndicadores();
+          alert('Plano CRIDA carregado.');
+        } else {
+          alert('Arquivo não reconhecido como plano CRIDA.');
+        }
+      } catch (err) {
+        alert('Erro ao carregar: ' + err.message);
+      }
+    };
+    reader.readAsText(f);
+  };
+  input.click();
+}
+
+// ---------- UTIL ----------
+function escapeHTML(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// ---------- INICIALIZAÇÃO ----------
+window.addEventListener('DOMContentLoaded', () => {
+  carregarExemplo('abastecimento');
+  irEtapa(0);
+  aplicarModo();
+});
+</script>
+
+</body>
+</html>
